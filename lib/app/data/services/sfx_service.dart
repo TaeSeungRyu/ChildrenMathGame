@@ -59,6 +59,15 @@ class SfxService extends GetxService {
     if (audioBackendEnabled) {
       try {
         final sfx = AudioPlayer();
+        // Android's default focus gain stops the looping BGM whenever an
+        // effect plays. Effects mix with our own music instead.
+        await sfx.setAudioContext(
+          AudioContext(
+            android: const AudioContextAndroid(
+              audioFocus: AndroidAudioFocus.none,
+            ),
+          ),
+        );
         await sfx.setReleaseMode(ReleaseMode.stop);
         _sfxPlayer = sfx;
         final bgm = AudioPlayer();
